@@ -1,0 +1,80 @@
+﻿@model IEnumerable<MyMvcApp.Models.Note>
+
+@{
+    ViewData["Title"] = "Notes";
+}
+
+<div class="container mt-4">
+    <h2>My Notes</h2>
+
+    <form asp-action="Create" method="post" class="mb-4">
+        <div class="form-group mb-2">
+            <input name="Title" class="form-control" placeholder="Title" required />
+        </div>
+        <div class="form-group mb-2">
+            <textarea name="Content" class="form-control" placeholder="Write your note..." required></textarea>
+        </div>
+        <div class="form-group mb-2">
+            <select name="Priority" class="form-control">
+                <option value="Low">Low Priority</option>
+                <option value="Medium">Medium Priority</option>
+                <option value="High">High Priority</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Note</button>
+    </form>
+
+    <hr />
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted">No notes yet. Add your first one!</p>
+    }
+
+    @foreach (var note in Model)
+    {
+        string colorClass = note.Priority switch
+        {
+            MyMvcApp.Models.PriorityLevel.High => "border-danger bg-light",
+            MyMvcApp.Models.PriorityLevel.Medium => "border-warning bg-light",
+            MyMvcApp.Models.PriorityLevel.Low => "border-success bg-light",
+            _ => "border-secondary bg-light"
+        };
+
+        <div class="card mb-3 border-3 @colorClass">
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" name="Id" value="@note.Id" />
+                    <div class="form-group mb-2">
+                        <input type="text" name="Title" class="form-control" value="@note.Title" />
+                    </div>
+                    <div class="form-group mb-2">
+                        <textarea name="Content" class="form-control">@note.Content</textarea>
+                    </div>
+                    <div class="form-group mb-2">
+                        <select name="Priority" class="form-control">
+                            <option value="Low" selected="@(note.Priority == MyMvcApp.Models.PriorityLevel.Low)">Low
+                            </option>
+                            <option value="Medium" selected="@(note.Priority == MyMvcApp.Models.PriorityLevel.Medium)">
+                                Medium</option>
+                            <option value="High" selected="@(note.Priority == MyMvcApp.Models.PriorityLevel.High)">High
+                            </option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-sm">Save</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteNote(@note.Id)">Delete</button>
+
+                </form>
+                <small class="text-muted @colorClass ">Priority: @note.Priority | Created @note.CreatedAt.ToString("g")</small>
+            </div>
+        </div>
+    }
+
+</div>
+
+<script>
+    function deleteNote(id) {
+        fetch(`/Home/Delete/${id}`, { method: "POST" })
+            .then(() => location.reload());
+    }
+</script>
